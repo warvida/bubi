@@ -2,93 +2,347 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Bubi (BB) — TON Jetton</title>
     <meta name="description" content="Bubi (BB) adalah token utilitas TEP-74 di TON Mainnet dengan suplai keras 1 miliar.">
-    <link rel="icon" href="logo/logo.png">
+    <link rel="icon" href="./logo/logo.png">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("bubi-theme");
+                if (saved === "light" || saved === "dark") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://unpkg.com/@tonconnect/ui@6.2.2/dist/tonconnect-ui.min.js" integrity="sha384-tGYH3eGsJLvV55NBjSFnMpvk3JnZSaEXXntJbG0Ir5vU2o6mojIVUQq3VsVppwt/" crossorigin="anonymous"></script>
     <style>
         :root {
-            --bg: #04111d;
-            --panel: #0a2236;
-            --line: #1b4b70;
-            --blue: #0093FD;
-            --text: #f5fbff;
-            --muted: #9bbdd3;
-            --ok: #3dd68c;
+            --bg: #0c0e16;
+            --card: #161923;
+            --line: #262a38;
+            --txt: #f4f5fb;
+            --mut: #c3c9dc;
+            --ton: #0093FD;
+            --hl1: 15%;
+            --hl2: 19%;
+            --tl: 74%;
+            --glow: .38;
+            --addr: #d7f1ff;
+            --shadow: rgba(0, 0, 0, .35);
+            color-scheme: dark;
+        }
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                --bg: #f4f5fb;
+                --card: #fff;
+                --line: #dfe2ee;
+                --txt: #161826;
+                --mut: #3f455c;
+                --hl1: 94%;
+                --hl2: 90%;
+                --tl: 28%;
+                --glow: .28;
+                --addr: #0b3a5b;
+                --shadow: rgba(22, 24, 38, .12);
+                color-scheme: light;
+            }
+        }
+        :root[data-theme="light"] {
+            --bg: #f4f5fb;
+            --card: #fff;
+            --line: #dfe2ee;
+            --txt: #161826;
+            --mut: #3f455c;
+            --hl1: 94%;
+            --hl2: 90%;
+            --tl: 28%;
+            --glow: .28;
+            --addr: #0b3a5b;
+            --shadow: rgba(22, 24, 38, .12);
+            color-scheme: light;
+        }
+        :root[data-theme="dark"] {
+            --bg: #0c0e16;
+            --card: #161923;
+            --line: #262a38;
+            --txt: #f4f5fb;
+            --mut: #c3c9dc;
+            --hl1: 15%;
+            --hl2: 19%;
+            --tl: 74%;
+            --glow: .38;
+            --addr: #d7f1ff;
+            --shadow: rgba(0, 0, 0, .35);
+            color-scheme: dark;
         }
         * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
             margin: 0;
             font-family: Inter, ui-sans-serif, system-ui, sans-serif;
             background:
-                radial-gradient(900px 420px at 10% -10%, rgba(0,147,253,.28), transparent 60%),
-                radial-gradient(700px 380px at 100% 0%, rgba(0,147,253,.16), transparent 55%),
+                radial-gradient(900px 420px at 8% -12%, hsl(207 100% 50% / .22), transparent 58%),
+                radial-gradient(720px 380px at 100% 0%, hsl(280 90% 60% / .16), transparent 55%),
+                radial-gradient(640px 360px at 70% 100%, hsl(330 90% 60% / .10), transparent 50%),
                 var(--bg);
-            color: var(--text);
+            color: var(--txt);
+            line-height: 1.55;
         }
         .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
         header {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 18px 0; gap: 16px;
+            padding: 16px 0; gap: 12px; flex-wrap: wrap;
+            position: sticky; top: 0; z-index: 20;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line);
         }
-        .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
-        .brand img { width: 42px; height: 42px; border-radius: 12px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--txt); text-decoration: none; }
+        .brand img { width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 0 18px hsl(207 100% 50% / .35); }
+        .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .theme-toggle {
+            border: 1px solid var(--line); background: var(--card); color: var(--txt);
+            border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .theme-toggle:hover, .theme-toggle:focus-visible {
+            border-color: hsl(207 85% 62%);
+            box-shadow: 0 0 0 1px hsl(207 85% 62% / .45), 0 8px 24px hsl(207 85% 55% / var(--glow));
+            outline: none;
+        }
         .hero {
             display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px;
-            padding: 28px 0 12px; align-items: center;
+            padding: 28px 0 8px; align-items: start;
         }
-        .hero-logo { width: 132px; height: 132px; border-radius: 32px; box-shadow: 0 18px 40px rgba(0,147,253,.28); }
-        h1 { font-size: clamp(36px, 6vw, 64px); margin: 12px 0 8px; letter-spacing: -.04em; }
-        .lead { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 58ch; }
+        .hero-logo {
+            width: 120px; height: 120px; border-radius: 28px;
+            box-shadow: 0 18px 40px hsl(207 100% 50% / .28), 0 0 28px hsl(280 90% 60% / .18);
+        }
+        h1 {
+            font-size: clamp(36px, 6vw, 64px); margin: 12px 0 8px; letter-spacing: -.04em; line-height: 1.05;
+            background: linear-gradient(90deg, #0093FD, #22d3ee, #a78bfa, #f472b6, #fbbf24, #34d399);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .lead { color: var(--mut); font-size: 18px; line-height: 1.6; max-width: 58ch; margin: 0; }
         .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-        .badge { border: 1px solid var(--line); background: rgba(0,147,253,.08); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
-        .addr-box, .panel, .card {
-            background: rgba(10,34,54,.88); border: 1px solid var(--line); border-radius: 20px;
+        .badge {
+            border: 1px solid var(--line); background: hsl(207 80% 50% / .10);
+            border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+        }
+        .badge:nth-child(1) { --h: 207; }
+        .badge:nth-child(2) { --h: 187; }
+        .badge:nth-child(3) { --h: 270; }
+        .badge:nth-child(4) { --h: 330; }
+        .badge {
+            color: hsl(var(--h) 90% var(--tl));
+            border-color: hsl(var(--h) 80% 55% / .55);
+            background: hsl(var(--h) 80% 50% / .14);
+        }
+        .panel, .addr-box, .wallet-panel {
+            --h: 207;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            transition: transform .25s, border-color .25s, box-shadow .25s, background .25s;
+        }
+        .panel:hover, .addr-box:hover, .wallet-panel:hover,
+        .panel:focus-within, .addr-box:focus-within, .wallet-panel:focus-within {
+            border-color: hsl(var(--h) 85% 62%);
+            box-shadow: 0 0 0 1px hsl(var(--h) 85% 62% / .55), 0 12px 42px hsl(var(--h) 85% 55% / var(--glow));
+            background: linear-gradient(160deg, hsl(var(--h) 55% var(--hl1)), hsl(calc(var(--h) + 45) 50% var(--hl2)));
         }
         .addr-box { padding: 16px; margin-top: 18px; }
         .addr-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        code.addr { font-size: 13px; word-break: break-all; color: #d7f1ff; }
-        button.copy, .linkbtn {
-            border: 0; background: var(--blue); color: white; border-radius: 10px;
-            padding: 8px 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+        code.addr { font-size: 13px; word-break: break-all; color: var(--addr); }
+        button.copy, .linkbtn, .cta {
+            border: 0; background: var(--ton); color: #fff; border-radius: 12px;
+            padding: 9px 14px; font: inherit; font-weight: 700; cursor: pointer;
+            text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
         }
-        .linkbtn.secondary { background: transparent; border: 1px solid var(--line); }
-        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 28px 0; }
-        .stat { padding: 16px; }
-        .stat span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-        .stat strong { font-size: 20px; }
-        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
-        .panel { padding: 20px; }
+        .linkbtn.secondary, .cta.secondary {
+            background: var(--card); color: var(--txt); border: 1px solid var(--line);
+        }
+        .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .cta { background: linear-gradient(135deg, #0093FD, #7c3aed); }
+        .cta.dedust { background: linear-gradient(135deg, #f59e0b, #ec4899); }
+        .cta.github { background: linear-gradient(135deg, #334155, #0f172a); }
+        :root[data-theme="light"] .cta.github,
+        :root:not([data-theme="dark"]) .cta.github { color: #fff; }
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) .cta.github { background: linear-gradient(135deg, #1e293b, #0f172a); }
+        }
+        .wallet-panel { padding: 20px; --h: 187; }
         h2 { margin: 0 0 10px; font-size: 22px; }
-        p { color: var(--muted); line-height: 1.6; }
-        .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 40px; }
-        .card { padding: 18px; }
-        .card h3 { margin: 0 0 8px; }
+        p { color: var(--mut); line-height: 1.6; }
+        .wallet-panel p, .addr-box p { margin-top: 0; }
         #ton-connect { margin: 8px 0 12px; }
-        .balance { font-size: 28px; font-weight: 800; }
-        footer { color: var(--muted); padding: 0 0 36px; font-size: 13px; }
-        footer a { color: #7fd0ff; }
-        .muted { color: var(--muted); }
+        .balance { font-size: 28px; font-weight: 800; color: var(--txt); }
+        .section { margin: 36px 0 8px; }
+        .section h2 { font-size: 28px; margin: 0 0 6px; }
+        .sub { color: var(--mut); margin: 0 0 18px; }
+        .grid, .two, .features, .specs, .eco {
+            display: grid; gap: 16px;
+        }
+        .grid { grid-template-columns: repeat(4, 1fr); }
+        .two { grid-template-columns: 1fr 1fr; }
+        .features, .specs, .eco { grid-template-columns: repeat(4, 1fr); }
+        .flip {
+            --h: 207;
+            perspective: 1000px;
+            min-height: 220px;
+            outline: none;
+        }
+        .flipper {
+            display: grid;
+            width: 100%;
+            min-height: inherit;
+            transform-style: preserve-3d;
+            transition: transform .7s ease, filter .25s ease;
+        }
+        .front, .back {
+            grid-area: 1 / 1;
+            width: 100%;
+            min-height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 22px;
+            padding: 20px 18px 22px;
+            display: flex;
+            flex-direction: column;
+            background: var(--card);
+            border: 1px solid hsl(var(--h) 70% 55% / .38);
+            overflow: visible;
+        }
+        .front { transform: rotateY(0deg); }
+        .back {
+            transform: rotateY(180deg);
+            background: linear-gradient(160deg, hsl(var(--h) 55% var(--hl1)), hsl(calc(var(--h) + 45) 50% var(--hl2)));
+            border-color: hsl(var(--h) 85% 62% / .7);
+        }
+        .flip:hover, .flip:focus-visible, .flip.flipped, .flip:focus-within {
+            z-index: 2;
+        }
+        .flip:hover .flipper,
+        .flip:focus-visible .flipper,
+        .flip.flipped .flipper,
+        .flip.hovering .flipper,
+        .flip:focus-within .flipper {
+            transform: rotateY(180deg) translateY(-6px);
+        }
+        .flip:hover .front, .flip:hover .back,
+        .flip:focus-visible .front, .flip:focus-visible .back,
+        .flip.flipped .front, .flip.flipped .back,
+        .flip.hovering .front, .flip.hovering .back,
+        .flip:focus-within .front, .flip:focus-within .back {
+            border-color: hsl(var(--h) 85% 62%);
+            box-shadow: 0 0 0 1px hsl(var(--h) 85% 62% / .55), 0 12px 42px hsl(var(--h) 85% 55% / var(--glow));
+        }
+        .flip:hover .front,
+        .flip:focus-visible .front,
+        .flip.flipped .front,
+        .flip.hovering .front,
+        .flip:focus-within .front {
+            background: linear-gradient(160deg, hsl(var(--h) 55% var(--hl1)), hsl(calc(var(--h) + 45) 50% var(--hl2)));
+        }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .ico {
+            font-size: 22px; width: 42px; height: 42px; display: grid; place-items: center;
+            border-radius: 50%; background: var(--bg); transition: background .25s;
+        }
+        .tag {
+            font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 99px;
+            border: 1px solid var(--line); color: var(--mut); transition: all .25s;
+        }
+        .flip .tag {
+            color: hsl(var(--h) 90% var(--tl));
+            border-color: hsl(var(--h) 80% 55% / .45);
+            background: hsl(var(--h) 80% 50% / .12);
+        }
+        .flip:hover .tag, .flip:focus-visible .tag, .flip.flipped .tag, .flip.hovering .tag, .flip:focus-within .tag,
+        .flip:hover .back .tag, .flip.flipped .back .tag, .flip.hovering .back .tag {
+            color: hsl(var(--h) 90% var(--tl));
+            border-color: hsl(var(--h) 80% 55% / .7);
+            background: hsl(var(--h) 80% 50% / .18);
+        }
+        .flip .ico { background: hsl(var(--h) 80% 50% / .16); }
+        .flip:hover .ico, .flip:focus-visible .ico, .flip.flipped .ico, .flip.hovering .ico, .flip:focus-within .ico {
+            background: hsl(var(--h) 80% 50% / .25);
+        }
+        .flip h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; color: var(--txt); transition: color .25s; }
+        .flip:hover h3, .flip:focus-visible h3, .flip.flipped h3, .flip.hovering h3, .flip:focus-within h3 {
+            color: hsl(var(--h) 90% var(--tl));
+        }
+        .flip p, .flip li { color: color-mix(in srgb, var(--txt) 72%, var(--mut)); font-size: 14.5px; margin: 0; }
+        .flip .back p, .flip .back li { color: var(--txt); }
+        .flip ul { margin: 8px 0 0; padding-left: 18px; }
+        .stat-label { display: block; color: var(--mut); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
+        .stat-value { font-size: 22px; font-weight: 800; color: var(--txt); word-break: break-word; }
+        .hint { margin-top: auto; padding-top: 12px; font-size: 12px; color: var(--mut); }
+        .flip .hint { color: var(--mut); }
+        .back .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
+        .back a, .back button.copy {
+            pointer-events: auto;
+        }
+        .muted { color: var(--mut); }
+        footer { color: var(--mut); padding: 28px 0 40px; font-size: 13px; }
+        footer a { color: hsl(207 90% var(--tl)); }
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); border: 0;
+        }
+        @media (hover: none), (pointer: coarse) {
+            .flip:hover .flipper,
+            .flip:focus-within .flipper { transform: none; }
+            .flip.flipped .flipper,
+            .flip.hovering .flipper { transform: rotateY(180deg) translateY(-4px); }
+            .flip:hover .front, .flip:focus-within .front {
+                background: var(--card);
+                border-color: hsl(var(--h) 70% 55% / .38);
+                box-shadow: none;
+            }
+            .flip.flipped .front, .flip.flipped .back,
+            .flip.hovering .front, .flip.hovering .back,
+            .flip:focus-visible .front, .flip:focus-visible .back {
+                border-color: hsl(var(--h) 85% 62%);
+                box-shadow: 0 0 0 1px hsl(var(--h) 85% 62% / .55), 0 12px 42px hsl(var(--h) 85% 55% / var(--glow));
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .flipper, .panel, .addr-box, .wallet-panel, .theme-toggle { transition: none; }
+        }
+        @media (max-width: 980px) {
+            .grid, .features, .specs, .eco { grid-template-columns: repeat(2, 1fr); }
+        }
         @media (max-width: 860px) {
-            .hero, .two, .features, .grid { grid-template-columns: 1fr; }
+            .hero, .two { grid-template-columns: 1fr; }
             header { flex-wrap: wrap; }
+        }
+        @media (max-width: 620px) {
+            .grid, .features, .specs, .eco, .two { grid-template-columns: 1fr; }
+            .hero-logo { width: 96px; height: 96px; }
         }
     </style>
 </head>
 <body>
     <div class="wrap">
         <header>
-            <div class="brand">
-                <img src="logo/logo.png" alt="Logo Bubi">
+            <a class="brand" href="./index.html">
+                <img src="./logo/logo.png" alt="Logo Bubi">
                 <span>Bubi (BB)</span>
+            </a>
+            <div class="header-actions">
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+                    <span id="theme-icon" aria-hidden="true">☾</span>
+                    <span id="theme-label">Gelap</span>
+                </button>
+                <div id="ton-connect"></div>
             </div>
-            <div id="ton-connect"></div>
         </header>
 
         <section class="hero">
             <div>
-                <img class="hero-logo" src="logo/logo.png" alt="Logo resmi Bubi (BB)">
+                <img class="hero-logo" src="./logo/logo.png" alt="Logo resmi Bubi (BB)">
                 <div class="badges">
                     <span class="badge">TON Mainnet</span>
                     <span class="badge">TEP-74</span>
@@ -97,19 +351,22 @@
                 </div>
                 <h1>Bubi (BB)</h1>
                 <p class="lead">Token utilitas Bubi di jaringan TON. Suplai dikunci di kontrak, metadata mengikuti standar TEP-64, dan penemuan wallet mendukung TEP-89 untuk dompet serta aplikasi DeFi.</p>
-                <div class="addr-box">
+                <div class="addr-box" style="--h:207">
                     <div class="muted">Jetton Master v2</div>
                     <div class="addr-row">
                         <code class="addr" id="master-addr">EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe</code>
                         <button class="copy" id="copy-addr" type="button">Salin</button>
                     </div>
-                    <div class="addr-row" style="margin-top:12px">
-                        <a class="linkbtn" id="tonviewer" href="https://tonviewer.com/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonviewer</a>
+                    <div class="cta-row">
+                        <a class="cta" id="tonviewer" href="https://tonviewer.com/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonviewer</a>
+                        <a class="cta dedust" id="dedust" href="https://dedust.io/swap/TON/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">DeDust</a>
+                        <a class="cta github" id="github" href="https://github.com/warvida/bubi" target="_blank" rel="noopener">GitHub</a>
+                        <a class="linkbtn secondary" id="deploy-link" href="./deploy.html">Admin deploy</a>
                         <a class="linkbtn secondary" id="tonscan" href="https://tonscan.org/address/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonscan</a>
                     </div>
                 </div>
             </div>
-            <div class="panel">
+            <div class="wallet-panel">
                 <h2>Saldo BB Anda</h2>
                 <p>Hubungkan wallet TON untuk melihat saldo Bubi (BB) secara non-kustodial.</p>
                 <div class="balance" id="user-balance">—</div>
@@ -117,49 +374,463 @@
             </div>
         </section>
 
-        <section class="grid" id="live-stats">
-            <div class="panel stat"><span>Total suplai</span><strong id="stat-supply">Memuat…</strong></div>
-            <div class="panel stat"><span>Pemegang</span><strong id="stat-holders">Memuat…</strong></div>
-            <div class="panel stat"><span>Status mint</span><strong id="stat-mint">Memuat…</strong></div>
-            <div class="panel stat"><span>Saldo TON master</span><strong id="stat-ton">Memuat…</strong></div>
-        </section>
-        <p id="live-fallback" class="muted" hidden>Kontrak v2 belum aktif di mainnet. Angka on-chain akan muncul setelah deploy.</p>
-
-        <section class="two">
-            <div class="panel">
-                <h2>Tokenomics</h2>
-                <p>Nama <strong>Bubi</strong>, ticker <strong>BB</strong>, desimal 9, suplai maksimum 1.000.000.000 BB. Mint tambahan ditolak kontrak setelah batas tercapai, dan admin dapat di-revoke agar suplai menjadi tetap.</p>
+        <section class="section" id="live-stats">
+            <h2>Statistik on-chain</h2>
+            <p class="sub">Arahkan kursor, fokuskan, atau ketuk kartu untuk membalik dan melihat detail. Setiap kartu menyala dengan warna neon sendiri.</p>
+            <div class="grid">
+                <article class="flip" tabindex="0" style="--h:207" aria-label="Total suplai, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">💎</span><span class="tag">Suplai</span></div>
+                            <span class="stat-label">Total suplai</span>
+                            <strong class="stat-value" id="stat-supply">Memuat…</strong>
+                            <p class="hint">Balik kartu untuk batas keras 1 miliar BB.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🔒</span><span class="tag">Maksimum</span></div>
+                            <h3>1.000.000.000 BB</h3>
+                            <p>Suplai maksimum dikunci on-chain. Desimal 9. Batas `1_000_000_000 * 10^9` ditegakkan pada setiap mint.</p>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:187" aria-label="Pemegang, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">👥</span><span class="tag">Holder</span></div>
+                            <span class="stat-label">Pemegang</span>
+                            <strong class="stat-value" id="stat-holders">Memuat…</strong>
+                            <p class="hint">Balik kartu untuk sumber data holder.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">📡</span><span class="tag">TON API</span></div>
+                            <h3>Pemegang jetton</h3>
+                            <p>Jumlah pemegang dibaca dari TON API untuk master v2. Wallet tetap non-kustodial; saldo hanya tampil setelah TON Connect.</p>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:270" aria-label="Status mint, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🪙</span><span class="tag">Mint</span></div>
+                            <span class="stat-label">Status mint</span>
+                            <strong class="stat-value" id="stat-mint">Memuat…</strong>
+                            <p class="hint">Balik kartu untuk aturan revoke admin.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🛡️</span><span class="tag">Admin</span></div>
+                            <h3>Mint dan revoke</h3>
+                            <p>Mint tambahan ditolak setelah batas tercapai. Admin dapat di-revoke agar suplai menjadi tetap dan `ChangeContent` tertutup.</p>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:152" aria-label="Saldo TON master, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">💠</span><span class="tag">Reserve</span></div>
+                            <span class="stat-label">Saldo TON master</span>
+                            <strong class="stat-value" id="stat-ton">Memuat…</strong>
+                            <p class="hint">Balik kartu untuk cadangan penyimpanan.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🏦</span><span class="tag">Storage</span></div>
+                            <h3>Cadangan TON</h3>
+                            <p>Master menyimpan cadangan TON agar kontrak tetap hidup. Wallet menjaga biaya penyimpanan saat burn.</p>
+                        </div>
+                    </div>
+                </article>
             </div>
-            <div class="panel">
-                <h2>Keamanan</h2>
-                <p>Mint yang gagal tidak menambah suplai. Master menyimpan cadangan TON. Wallet menjaga biaya penyimpanan saat burn. Kontrak Tact bersifat open-source dan non-kustodial.</p>
+            <p id="live-fallback" class="muted" hidden>Kontrak v2 belum aktif di mainnet. Angka on-chain akan muncul setelah deploy.</p>
+        </section>
+
+        <section class="section">
+            <h2>Tokenomics &amp; keamanan</h2>
+            <p class="sub">Kartu ini memuat fakta inti Bubi (BB) v2. Balik untuk rincian kontrak.</p>
+            <div class="two">
+                <article class="flip" tabindex="0" style="--h:42" aria-label="Tokenomics, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">📊</span><span class="tag">BB</span></div>
+                            <h3>Tokenomics</h3>
+                            <p>Nama <strong>Bubi</strong>, ticker <strong>BB</strong>, desimal 9, suplai maksimum 1.000.000.000 BB. Mint tambahan ditolak kontrak setelah batas tercapai, dan admin dapat di-revoke agar suplai menjadi tetap.</p>
+                            <p class="hint">Balik untuk parameter lengkap.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🧾</span><span class="tag">Parameter</span></div>
+                            <h3>Spesifikasi token</h3>
+                            <ul>
+                                <li>Nama: Bubi</li>
+                                <li>Ticker: BB</li>
+                                <li>Desimal: 9</li>
+                                <li>Suplai: 1.000.000.000 BB</li>
+                                <li>Jaringan: TON Mainnet</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:330" aria-label="Keamanan, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🛡️</span><span class="tag">Aman</span></div>
+                            <h3>Keamanan</h3>
+                            <p>Mint yang gagal tidak menambah suplai. Master menyimpan cadangan TON. Wallet menjaga biaya penyimpanan saat burn. Kontrak Tact bersifat open-source dan non-kustodial.</p>
+                            <p class="hint">Balik untuk perilaku bounce dan burn.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">↩️</span><span class="tag">Bounce</span></div>
+                            <h3>Akuntansi mint aman</h3>
+                            <p>Jika kredit wallet gagal dan pesan bounce, `totalSupply` dikembalikan. Tidak ada kustodi pihak ketiga atas saldo pengguna.</p>
+                        </div>
+                    </div>
+                </article>
             </div>
         </section>
 
-        <section class="features">
-            <article class="card"><h3>Suplai keras 1 miliar</h3><p>Batas `1_000_000_000 * 10^9` ditegakkan on-chain pada setiap mint.</p></article>
-            <article class="card"><h3>Akuntansi mint aman</h3><p>Jika kredit wallet gagal dan pesan bounce, `totalSupply` dikembalikan.</p></article>
-            <article class="card"><h3>TEP-89 untuk DEX/DeFi</h3><p>Master menjawab `provide_wallet_address` dengan alamat jetton wallet.</p></article>
-            <article class="card"><h3>Open-source Tact</h3><p>Kode master dan wallet dapat diaudit ulang dari repositori publik.</p></article>
+        <section class="section">
+            <h2>Fitur kontrak</h2>
+            <p class="sub">Empat jaminan utama master dan wallet Tact v2.</p>
+            <div class="features">
+                <article class="flip" tabindex="0" style="--h:24" aria-label="Suplai keras 1 miliar, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🧱</span><span class="tag">Cap</span></div>
+                            <h3>Suplai keras 1 miliar</h3>
+                            <p>Batas `1_000_000_000 * 10^9` ditegakkan on-chain pada setiap mint.</p>
+                            <p class="hint">Balik untuk angka tampilan.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🔢</span><span class="tag">9 desimal</span></div>
+                            <h3>1.000.000.000 BB</h3>
+                            <p>Setelah batas tercapai, mint tambahan ditolak. Revoke admin membuat suplai tetap.</p>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:239" aria-label="Akuntansi mint aman, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">⚖️</span><span class="tag">Mint</span></div>
+                            <h3>Akuntansi mint aman</h3>
+                            <p>Jika kredit wallet gagal dan pesan bounce, `totalSupply` dikembalikan.</p>
+                            <p class="hint">Balik untuk alur bounce.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">✅</span><span class="tag">Rollback</span></div>
+                            <h3>Bounce tidak menambah suplai</h3>
+                            <p>Master hanya mempertahankan kenaikan suplai jika kredit jetton wallet berhasil.</p>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:187" aria-label="TEP-89 untuk DEX/DeFi, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🔎</span><span class="tag">TEP-89</span></div>
+                            <h3>TEP-89 untuk DEX/DeFi</h3>
+                            <p>Master menjawab `provide_wallet_address` dengan alamat jetton wallet.</p>
+                            <p class="hint">Balik untuk discovery wallet.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">📬</span><span class="tag">Discovery</span></div>
+                            <h3>Alamat wallet jetton</h3>
+                            <p>Dompet dan aplikasi DeFi dapat menemukan jetton wallet pemilik tanpa menebak alamat secara manual.</p>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:207" aria-label="Open-source Tact, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">📜</span><span class="tag">Tact</span></div>
+                            <h3>Open-source Tact</h3>
+                            <p>Kode master dan wallet dapat diaudit ulang dari repositori publik.</p>
+                            <p class="hint">Balik untuk tautan sumber.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🌐</span><span class="tag">GitHub</span></div>
+                            <h3>Repositori warvida/bubi</h3>
+                            <p>Kontrak, metadata TEP-64, dan situs publik tersedia untuk ditinjau.</p>
+                            <div class="actions">
+                                <a class="linkbtn" href="https://github.com/warvida/bubi" target="_blank" rel="noopener">Buka GitHub</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Spesifikasi teknis</h2>
+            <p class="sub">Standar TEP-74 / TEP-64 / TEP-89 dan identitas master v2.</p>
+            <div class="specs">
+                <article class="flip" tabindex="0" style="--h:207" aria-label="Standar TEP, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">📐</span><span class="tag">Standar</span></div>
+                            <h3>TEP-74 / 64 / 89</h3>
+                            <p>Jetton TEP-74, metadata TEP-64, dan discovery TEP-89.</p>
+                            <p class="hint">Balik untuk peran tiap standar.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">📚</span><span class="tag">TON</span></div>
+                            <h3>Tiga standar resmi</h3>
+                            <ul>
+                                <li>TEP-74: transfer dan burn jetton</li>
+                                <li>TEP-64: metadata on-chain/off-chain</li>
+                                <li>TEP-89: penemuan alamat wallet</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:270" aria-label="Jetton Master, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🏷️</span><span class="tag">Master</span></div>
+                            <h3>Jetton Master v2</h3>
+                            <p>Alamat master tetap sama di seluruh situs. Salin dari bilah hero, atau balik kartu ini.</p>
+                            <p class="hint">Balik untuk alamat dan tombol salin.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🧬</span><span class="tag">v2</span></div>
+                            <h3>Alamat master</h3>
+                            <p><code class="addr">EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe</code></p>
+                            <div class="actions">
+                                <button class="copy" type="button" data-copy="EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe">Salin alamat</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:42" aria-label="Metadata TEP-64, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🗂️</span><span class="tag">TEP-64</span></div>
+                            <h3>Metadata</h3>
+                            <p>Nama, simbol, desimal, dan logo dibaca wallet dari metadata publik.</p>
+                            <p class="hint">Balik untuk membuka JSON.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🖼️</span><span class="tag">JSON</span></div>
+                            <h3>metadata/metadata.json</h3>
+                            <p>Nama Bubi, simbol BB, desimal 9, logo resmi di GitHub Pages.</p>
+                            <div class="actions">
+                                <a class="linkbtn" href="./metadata/metadata.json">Buka metadata</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:152" aria-label="Admin dan deploy, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🧰</span><span class="tag">Admin</span></div>
+                            <h3>Portal admin</h3>
+                            <p>Halaman publik ini tidak menampilkan tombol deploy. Aksi admin ada di `deploy.html`.</p>
+                            <p class="hint">Balik untuk membuka portal.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🔐</span><span class="tag">Mainnet</span></div>
+                            <h3>deploy.html</h3>
+                            <p>Deploy, mint, dan revoke hanya untuk wallet admin TON Mainnet.</p>
+                            <div class="actions">
+                                <a class="linkbtn" href="./deploy.html">Buka deploy.html</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Ekosistem &amp; explorer</h2>
+            <p class="sub">Tautan tetap bisa diklik di sisi belakang kartu tanpa memblokir navigasi.</p>
+            <div class="eco">
+                <article class="flip" tabindex="0" style="--h:207" aria-label="Tonviewer, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🔭</span><span class="tag">Explorer</span></div>
+                            <h3>Tonviewer</h3>
+                            <p>Lihat master v2, suplai, dan transaksi di explorer TON.</p>
+                            <p class="hint">Balik untuk membuka Tonviewer.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🔗</span><span class="tag">On-chain</span></div>
+                            <h3>Buka master v2</h3>
+                            <p>Periksa suplai 1.000.000.000 BB, metadata, dan saldo TON master.</p>
+                            <div class="actions">
+                                <a class="linkbtn" href="https://tonviewer.com/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonviewer</a>
+                                <a class="linkbtn secondary" href="https://tonscan.org/address/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonscan</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:24" aria-label="DeDust, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">💧</span><span class="tag">DEX</span></div>
+                            <h3>DeDust</h3>
+                            <p>Siapkan swap TON / BB setelah pool likuiditas tersedia.</p>
+                            <p class="hint">Balik untuk membuka DeDust.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🔁</span><span class="tag">Swap</span></div>
+                            <h3>TON / BB</h3>
+                            <p>Tempel alamat master v2 jika kolam belum muncul otomatis.</p>
+                            <div class="actions">
+                                <a class="linkbtn" href="https://dedust.io/swap/TON/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Buka DeDust</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:239" aria-label="GitHub, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🐙</span><span class="tag">Kode</span></div>
+                            <h3>GitHub</h3>
+                            <p>Sumber kontrak Tact, tes sandbox, dan halaman GitHub Pages.</p>
+                            <p class="hint">Balik untuk membuka repositori.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">📦</span><span class="tag">warvida/bubi</span></div>
+                            <h3>Repositori resmi</h3>
+                            <p>Audit ulang master, wallet, metadata, dan logo dari sumber publik.</p>
+                            <div class="actions">
+                                <a class="linkbtn" href="https://github.com/warvida/bubi" target="_blank" rel="noopener">github.com/warvida/bubi</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="flip" tabindex="0" style="--h:330" aria-label="Situs dan Pages, ketuk untuk membalik">
+                    <div class="flipper">
+                        <div class="front">
+                            <div class="top"><span class="ico">🌙</span><span class="tag">Pages</span></div>
+                            <h3>GitHub Pages</h3>
+                            <p>Situs publik Bubi (BB) dilayani dari `warvida.github.io/bubi`.</p>
+                            <p class="hint">Balik untuk endpoint publik.</p>
+                        </div>
+                        <div class="back">
+                            <div class="top"><span class="ico">🚀</span><span class="tag">Live</span></div>
+                            <h3>Endpoint publik</h3>
+                            <ul>
+                                <li>Situs: warvida.github.io/bubi/</li>
+                                <li>Logo: logo/logo.png</li>
+                                <li>Metadata: metadata/metadata.json</li>
+                            </ul>
+                            <div class="actions">
+                                <a class="linkbtn" href="https://warvida.github.io/bubi/" target="_blank" rel="noopener">Buka situs</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
         </section>
 
         <footer>
-            Metadata: <a href="metadata/metadata.json">metadata/metadata.json</a> ·
-            Repositori target: warvida/bubi
+            Metadata: <a href="./metadata/metadata.json">metadata/metadata.json</a> ·
+            Repositori: <a href="https://github.com/warvida/bubi" target="_blank" rel="noopener">warvida/bubi</a> ·
+            Admin: <a href="./deploy.html">deploy.html</a>
         </footer>
     </div>
     <script>
         const MASTER = "EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe";
+        const THEME_KEY = "bubi-theme";
         const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
             manifestUrl: "https://warvida.github.io/bubi/tonconnect-manifest.json",
             buttonRootId: "ton-connect"
         });
 
-        document.getElementById("copy-addr").addEventListener("click", async () => {
-            await navigator.clipboard.writeText(MASTER);
-            document.getElementById("copy-addr").textContent = "Tersalin";
-            setTimeout(() => document.getElementById("copy-addr").textContent = "Salin", 1200);
+        function resolvedTheme() {
+            const saved = document.documentElement.getAttribute("data-theme");
+            if (saved === "light" || saved === "dark") return saved;
+            return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+
+        function applyTheme(theme, persist) {
+            document.documentElement.setAttribute("data-theme", theme);
+            if (persist) {
+                try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+            }
+            const dark = theme === "dark";
+            document.getElementById("theme-toggle").setAttribute("aria-pressed", dark ? "true" : "false");
+            document.getElementById("theme-icon").textContent = dark ? "☾" : "☀";
+            document.getElementById("theme-label").textContent = dark ? "Gelap" : "Terang";
+        }
+
+        applyTheme(resolvedTheme(), false);
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            applyTheme(resolvedTheme() === "dark" ? "light" : "dark", true);
         });
+        window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+            try {
+                if (!localStorage.getItem(THEME_KEY)) applyTheme(resolvedTheme(), false);
+            } catch (e) {
+                applyTheme(resolvedTheme(), false);
+            }
+        });
+
+        async function copyText(value, button) {
+            try {
+                await navigator.clipboard.writeText(value);
+                const original = button.textContent;
+                button.textContent = "Tersalin";
+                setTimeout(() => { button.textContent = original; }, 1200);
+            } catch (e) {
+                button.textContent = "Salin manual";
+            }
+        }
+
+        document.getElementById("copy-addr").addEventListener("click", async (event) => {
+            event.stopPropagation();
+            await copyText(MASTER, document.getElementById("copy-addr"));
+        });
+
+        document.querySelectorAll("[data-copy]").forEach((button) => {
+            button.addEventListener("click", async (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                await copyText(button.getAttribute("data-copy"), button);
+            });
+        });
+
+        function isInteractive(target) {
+            return Boolean(target.closest("a, button, input, textarea, select, code"));
+        }
+
+        function setFlipped(card, flipped) {
+            card.classList.toggle("flipped", flipped);
+            card.setAttribute("aria-pressed", flipped ? "true" : "false");
+        }
+
+        const hoverFlip = navigator.maxTouchPoints === 0;
+
+        function syncFlipHeights() {
+            document.querySelectorAll(".flip").forEach((card) => {
+                const front = card.querySelector(".front");
+                const back = card.querySelector(".back");
+                card.style.minHeight = "0px";
+                const height = Math.max(front.scrollHeight, back.scrollHeight, 220) + 8;
+                card.style.minHeight = height + "px";
+            });
+        }
+
+        document.querySelectorAll(".flip").forEach((card) => {
+            card.setAttribute("aria-pressed", "false");
+            if (hoverFlip) {
+                card.addEventListener("mouseenter", () => card.classList.add("hovering"));
+                card.addEventListener("mouseleave", () => card.classList.remove("hovering"));
+            }
+            card.addEventListener("click", (event) => {
+                if (isInteractive(event.target)) return;
+                setFlipped(card, !card.classList.contains("flipped"));
+            });
+            card.addEventListener("keydown", (event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                if (isInteractive(event.target) && event.target !== card) return;
+                event.preventDefault();
+                setFlipped(card, !card.classList.contains("flipped"));
+            });
+            card.querySelectorAll("a, button").forEach((el) => {
+                el.addEventListener("click", (event) => event.stopPropagation());
+            });
+        });
+
+        window.addEventListener("resize", syncFlipHeights);
+        window.addEventListener("load", syncFlipHeights);
+        syncFlipHeights();
 
         function formatBb(raw) {
             const n = Number(raw) / 1e9;
@@ -189,6 +860,7 @@
                 document.getElementById("stat-ton").textContent = "Belum tersedia";
                 document.getElementById("live-fallback").hidden = false;
             }
+            syncFlipHeights();
         }
 
         async function loadUserBalance(wallet) {
