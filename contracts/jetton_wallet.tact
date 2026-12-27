@@ -1,8 +1,5 @@
-import "@stdlib/deploy";
-
 // ============================================================================
-// TEP-74 Jetton Wallet Standard Contract (Tact Standard for TON)
-// Token: Mesin Uang (MU)
+// TEP-74 Jetton Wallet — Bubi (BB) v2
 // ============================================================================
 
 message(0x0f8a7ea5) TokenTransfer {
@@ -56,7 +53,7 @@ struct JettonWalletData {
     walletCode: Cell;
 }
 
-contract JettonWallet with Deployable {
+contract JettonWallet {
     const minTonsForStorage: Int = ton("0.01");
     const gasConsumption: Int = ton("0.01");
 
@@ -77,12 +74,10 @@ contract JettonWallet with Deployable {
         require(self.balance >= msg.amount, "Insufficient balance");
 
         let fwdFee: Int = ctx.readForwardFee();
-        let fwdCount: Int = 1;
-        if (msg.forwardTonAmount > 0) {
-            fwdCount = 2;
-        }
+        // TEP-74: guarantee deploy/processing of the receiver wallet, forward_ton_amount,
+        // and enough leftover for excesses (2 * fwd_fee + 2 * gas).
         require(
-            ctx.value > msg.forwardTonAmount + fwdCount * fwdFee + 2 * self.gasConsumption + self.minTonsForStorage,
+            ctx.value >= msg.forwardTonAmount + 2 * fwdFee + 2 * self.gasConsumption + self.minTonsForStorage,
             "Insufficient TON attached for transfer"
         );
 
@@ -91,10 +86,12 @@ contract JettonWallet with Deployable {
         let targetWalletInit: StateInit = initOf JettonWallet(msg.destination, self.master);
         let targetWalletAddress: Address = contractAddress(targetWalletInit);
 
+        nativeReserve(self.minTonsForStorage, ReserveAtMost | ReserveBounceIfActionFail);
+
         send(SendParameters{
             to: targetWalletAddress,
             value: 0,
-            mode: SendRemainingValue,
+            mode: SendRemainingValue | SendBounceIfActionFail,
             bounce: true,
             body: TokenTransferInternal{
                 queryId: msg.queryId,
@@ -124,11 +121,12 @@ contract JettonWallet with Deployable {
 
         if (msg.forwardTonAmount > 0) {
             let fwdFee: Int = ctx.readForwardFee();
+            require(msg.forwardTonAmount + fwdFee < msgValue, "Insufficient TON for transfer notification");
             msgValue = msgValue - (msg.forwardTonAmount + fwdFee);
             send(SendParameters{
                 to: self.owner,
                 value: msg.forwardTonAmount,
-                mode: SendPayGasSeparately,
+                mode: SendPayFwdFeesSeparately,
                 bounce: false,
                 body: TokenNotification{
                     queryId: msg.queryId,
@@ -159,14 +157,19 @@ contract JettonWallet with Deployable {
         require(self.balance >= msg.amount, "Insufficient balance");
 
         let fwdFee: Int = ctx.readForwardFee();
-        require(ctx.value > fwdFee + 2 * self.gasConsumption, "Insufficient TON attached for burn");
+        require(
+            ctx.value >= fwdFee + 2 * self.gasConsumption + self.minTonsForStorage,
+            "Insufficient TON attached for burn"
+        );
 
         self.balance = self.balance - msg.amount;
+
+        nativeReserve(self.minTonsForStorage, ReserveAtMost | ReserveBounceIfActionFail);
 
         send(SendParameters{
             to: self.master,
             value: 0,
-            mode: SendRemainingValue,
+            mode: SendRemainingValue | SendBounceIfActionFail,
             bounce: true,
             body: TokenBurnNotification{
                 queryId: msg.queryId,
