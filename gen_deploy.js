@@ -1,243 +1,238 @@
+require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'commonjs', moduleResolution: 'node' } });
 const fs = require('fs');
 const { beginCell, Address, storeStateInit } = require('@ton/core');
-const { JettonMaster, storeDeploy, storeMint } = require('./build/JettonMaster/tact_JettonMaster');
+const { JettonMaster, storeDeploy, storeMint, storeRevokeAdmin } = require('./build/JettonMaster/tact_JettonMaster');
+
+const ADMIN = 'EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT';
+const METADATA_URL = 'https://warvida.github.io/bubi/metadata/metadata.json';
+const TONCONNECT_SRC = 'https://unpkg.com/@tonconnect/ui@6.2.2/dist/tonconnect-ui.min.js';
+const TONCONNECT_SRI = 'sha384-tGYH3eGsJLvV55NBjSFnMpvk3JnZSaEXXntJbG0Ir5vU2o6mojIVUQq3VsVppwt/';
 
 async function main() {
-    const adminAddress = Address.parse('EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT');
-    const metadataUrl = 'https://warvida.github.io/mesinuang/metadata/metadata.json';
-    const contentCell = beginCell().storeUint(1, 8).storeStringTail(metadataUrl).endCell();
-
+    const adminAddress = Address.parse(ADMIN);
+    const contentCell = beginCell().storeUint(1, 8).storeStringTail(METADATA_URL).endCell();
     const jettonMaster = await JettonMaster.fromInit(adminAddress, contentCell);
-    
-    // Standard bounceable address format
+
     const contractAddress = jettonMaster.address.toString({ bounceable: true });
     const stateInitCell = beginCell().store(storeStateInit(jettonMaster.init)).endCell();
     const stateInitBase64 = stateInitCell.toBoc().toString('base64');
-    
     const deployPayload = beginCell().store(storeDeploy({ $$type: 'Deploy', queryId: 0n })).endCell().toBoc().toString('base64');
     const mintPayload = beginCell().store(storeMint({ $$type: 'Mint', amount: 1000000000000000000n, receiver: adminAddress })).endCell().toBoc().toString('base64');
+    const revokePayload = beginCell().store(storeRevokeAdmin({ $$type: 'RevokeAdmin' })).endCell().toBoc().toString('base64');
 
-    const htmlContent = `<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deploy & Mint Mesin Uang (MU) Token</title>
-    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <title>Admin Deploy Bubi (BB)</title>
+    <script src="${TONCONNECT_SRC}" integrity="${TONCONNECT_SRI}" crossorigin="anonymous"></script>
     <style>
-        :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --primary: #38bdf8;
-            --accent: #f59e0b;
-            --text: #f8fafc;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .container {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 30px;
-            max-width: 480px;
-            width: 100%;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            text-align: center;
-            border: 1px solid #334155;
-        }
-        .logo-img {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            margin-bottom: 15px;
-            border: 3px solid var(--accent);
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
-        }
-        h1 {
-            font-size: 24px;
-            margin-bottom: 5px;
-            color: #fff;
-        }
-        p {
-            color: #94a3b8;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-        .badge {
-            display: inline-block;
-            background: rgba(56, 189, 248, 0.15);
-            color: var(--primary);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-        #ton-connect-button {
-            display: flex;
-            justify-content: center;
-            margin: 20px 0;
-        }
-        .btn {
-            background: linear-gradient(135deg, #2563eb, #3b82f6);
-            color: white;
-            border: none;
-            padding: 16px 24px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 12px;
-            transition: all 0.2s ease;
-        }
-        .btn:disabled {
-            background: #475569;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-        .btn-mint {
-            background: linear-gradient(135deg, #d97706, #f59e0b);
-        }
-        .info-box {
-            background: #0f172a;
-            border-radius: 10px;
-            padding: 12px;
-            margin-top: 20px;
-            text-align: left;
-            font-size: 12px;
-            color: #cbd5e1;
-            word-break: break-all;
-        }
-        #status {
-            margin-top: 15px;
-            font-weight: bold;
-            font-size: 14px;
-            padding: 10px;
-            border-radius: 8px;
-        }
-        .success { background: rgba(74, 222, 128, 0.1); color: #4ade80; border: 1px solid #4ade80; }
-        .error { background: rgba(248, 113, 113, 0.1); color: #f87171; border: 1px solid #f87171; }
-        .pending { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid #fbbf24; }
+        :root { --bg:#061525; --card:#0b2238; --line:#1d4d73; --blue:#0093FD; --text:#f4fbff; --muted:#9ec3dc; --ok:#3dd68c; --bad:#ff7b7b; --warn:#f5c451; }
+        * { box-sizing: border-box; }
+        body { margin:0; min-height:100vh; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: radial-gradient(circle at top, #0d3a63, var(--bg) 55%); color:var(--text); display:flex; justify-content:center; padding:24px; }
+        .card { width:100%; max-width:560px; background:rgba(11,34,56,.92); border:1px solid var(--line); border-radius:24px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+        img.logo { width:88px; height:88px; border-radius:22px; display:block; margin:0 auto 14px; }
+        h1 { margin:0; text-align:center; font-size:28px; }
+        .sub { text-align:center; color:var(--muted); margin:8px 0 18px; line-height:1.5; }
+        .badges { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+        .badge { border:1px solid var(--line); color:#d7f0ff; border-radius:999px; padding:4px 10px; font-size:12px; }
+        #ton-connect-button { display:flex; justify-content:center; margin:12px 0 18px; }
+        .btn { width:100%; border:0; border-radius:14px; padding:14px 16px; font-weight:700; color:white; background:var(--blue); cursor:pointer; margin-top:10px; }
+        .btn:disabled { opacity:.45; cursor:not-allowed; }
+        .btn-mint { background:#0b7ad1; }
+        .btn-revoke { background:#8a2f2f; }
+        .info { background:#07192b; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:16px; font-size:13px; color:var(--muted); word-break:break-all; }
+        .info strong { color:var(--text); }
+        #status { margin-top:14px; padding:12px; border-radius:12px; font-size:14px; display:none; }
+        .ok { display:block; background:rgba(61,214,140,.12); color:var(--ok); }
+        .err { display:block; background:rgba(255,123,123,.12); color:var(--bad); }
+        .wait { display:block; background:rgba(245,196,81,.12); color:var(--warn); }
+        a { color:#7fd0ff; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <img src="logo/logo.png" alt="MU Logo" class="logo-img">
-        <h1>Mesin Uang (MU)</h1>
-        <div class="badge">TON JETTON UTILITY TOKEN</div>
-        <p>Portal Resmi Deploy & Mint 1 Miliar MU Token ke Dompet Anda.</p>
-
+    <div class="card">
+        <img class="logo" src="logo/logo.png" alt="Logo Bubi (BB)">
+        <h1>Admin Bubi (BB)</h1>
+        <p class="sub">Halaman khusus admin untuk deploy, mint, dan revoke. Hanya wallet admin di TON Mainnet yang dapat menjalankan aksi ini.</p>
+        <div class="badges">
+            <span class="badge">TON Mainnet</span>
+            <span class="badge">TEP-74</span>
+            <span class="badge">v2</span>
+        </div>
         <div id="ton-connect-button"></div>
-
-        <button id="btn-deploy" class="btn" disabled>1. DEPLOY KONTRAK MU</button>
-        <button id="btn-mint" class="btn btn-mint" disabled>2. MINT 1 MILIAR MU KE WALLET</button>
-
+        <button id="btn-deploy" class="btn" disabled>1. Deploy kontrak v2</button>
+        <button id="btn-mint" class="btn btn-mint" disabled>2. Mint 1.000.000.000 BB ke admin</button>
+        <button id="btn-revoke" class="btn btn-revoke" disabled>3. Revoke admin</button>
         <div id="status"></div>
-
-        <div class="info-box">
-            <strong>📋 Target Contract Address (TEP-74):</strong><br>
-            <span>${contractAddress}</span><br><br>
-            <strong>👤 Admin Address:</strong><br>
-            <span>${adminAddress.toString()}</span><br><br>
-            <a href="https://tonviewer.com/${contractAddress}" target="_blank" style="color:#38bdf8;">🔗 Lihat di Tonviewer</a> | 
-            <a href="https://tonscan.org/token/${contractAddress}" target="_blank" style="color:#38bdf8;">🔗 Lihat di Tonscan</a>
+        <div class="info">
+            <strong>Jetton Master v2</strong><br>${contractAddress}<br><br>
+            <strong>Admin / penerima mint</strong><br>${ADMIN}<br><br>
+            <strong>Metadata</strong><br>${METADATA_URL}<br><br>
+            <a href="https://tonviewer.com/${contractAddress}" target="_blank" rel="noopener">Tonviewer</a>
+            ·
+            <a href="https://tonscan.org/address/${contractAddress}" target="_blank" rel="noopener">Tonscan</a>
+            ·
+            <a href="index.html">Kembali ke beranda</a>
         </div>
     </div>
-
     <script>
-        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: 'https://warvida.github.io/mesinuang/tonconnect-manifest.json',
-            buttonRootId: 'ton-connect-button'
-        });
-
-        const btnDeploy = document.getElementById('btn-deploy');
-        const btnMint = document.getElementById('btn-mint');
-        const statusDiv = document.getElementById('status');
-
+        const ADMIN_RAW_FRIENDLY = "${ADMIN}";
+        const MAINNET = "-239";
         const contractAddress = "${contractAddress}";
         const stateInitBase64 = "${stateInitBase64}";
         const deployPayload = "${deployPayload}";
         const mintPayload = "${mintPayload}";
+        const revokePayload = "${revokePayload}";
 
-        tonConnectUI.onStatusChange(wallet => {
-            if (wallet) {
-                btnDeploy.disabled = false;
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: "https://warvida.github.io/bubi/tonconnect-manifest.json",
+            buttonRootId: "ton-connect-button"
+        });
+
+        const btnDeploy = document.getElementById("btn-deploy");
+        const btnMint = document.getElementById("btn-mint");
+        const btnRevoke = document.getElementById("btn-revoke");
+        const statusDiv = document.getElementById("status");
+
+        function setStatus(kind, text) {
+            statusDiv.className = kind;
+            statusDiv.textContent = text;
+        }
+
+        function normalize(addr) {
+            return (addr || "").replace(/-/g, "+").replace(/_/g, "/");
+        }
+
+        const ADMIN_RAW = "0:257a879deb8f50cb0a0b573dc953169ecb21979b5d0c60e390d972813021074d";
+
+        function isAdminWallet(wallet) {
+            if (!wallet) return false;
+            const raw = String(wallet.account.address || "").toLowerCase();
+            return raw === ADMIN_RAW || raw === ADMIN_RAW_FRIENDLY.toLowerCase();
+        }
+
+        async function accountState() {
+            const res = await fetch("https://tonapi.io/v2/blockchain/accounts/" + contractAddress);
+            if (!res.ok) return null;
+            return res.json();
+        }
+
+        async function jettonState() {
+            const res = await fetch("https://tonapi.io/v2/jettons/" + contractAddress);
+            if (!res.ok) return null;
+            return res.json();
+        }
+
+        async function waitUntil(check, label) {
+            for (let i = 0; i < 30; i++) {
+                if (await check()) return true;
+                setStatus("wait", label + " (" + (i + 1) + "/30)");
+                await new Promise((r) => setTimeout(r, 4000));
+            }
+            return false;
+        }
+
+        function refreshButtons(wallet) {
+            const connected = !!wallet;
+            const mainnet = connected && String(wallet.account.chain) === MAINNET;
+            const admin = connected && isAdminWallet(wallet);
+            btnDeploy.disabled = !(connected && mainnet && admin);
+            btnMint.disabled = true;
+            btnRevoke.disabled = true;
+            if (!connected) {
+                setStatus("", "");
+                statusDiv.style.display = "none";
+                return;
+            }
+            if (!mainnet) {
+                setStatus("err", "Hubungkan wallet ke TON Mainnet (-239).");
+                return;
+            }
+            if (!admin) {
+                setStatus("err", "Wallet ini bukan admin. Aksi hanya untuk " + ADMIN_RAW_FRIENDLY);
+                return;
+            }
+            setStatus("ok", "Wallet admin Mainnet terhubung.");
+            accountState().then((acc) => {
+                const deployed = acc && acc.status === "active";
+                btnMint.disabled = !deployed;
+                btnRevoke.disabled = !deployed;
+            }).catch(() => {});
+        }
+
+        tonConnectUI.onStatusChange(refreshButtons);
+
+        async function sendAndWait(tx, confirmFn, pendingText, successText) {
+            setStatus("wait", pendingText);
+            await tonConnectUI.sendTransaction(tx);
+            const ok = await waitUntil(confirmFn, "Menunggu konfirmasi on-chain");
+            if (!ok) throw new Error("Konfirmasi on-chain belum terlihat. Cek Tonviewer sebelum mengulang.");
+            setStatus("ok", successText);
+        }
+
+        btnDeploy.addEventListener("click", async () => {
+            try {
+                await sendAndWait({
+                    validUntil: Math.floor(Date.now() / 1000) + 600,
+                    network: MAINNET,
+                    messages: [{ address: contractAddress, amount: "150000000", stateInit: stateInitBase64, payload: deployPayload }]
+                }, async () => {
+                    const acc = await accountState();
+                    return acc && acc.status === "active";
+                }, "Mengirim transaksi deploy...", "Deploy terkonfirmasi on-chain. Lanjut mint.");
                 btnMint.disabled = false;
-                statusDiv.className = "success";
-                statusDiv.innerText = "✅ Wallet Terhubung: " + wallet.account.address.slice(0,6) + "..." + wallet.account.address.slice(-4);
-            } else {
-                btnDeploy.disabled = true;
-                btnMint.disabled = true;
-                statusDiv.innerText = "";
+                btnRevoke.disabled = false;
+            } catch (e) {
+                setStatus("err", e.message || String(e));
             }
         });
 
-        btnDeploy.addEventListener('click', async () => {
-            if (!tonConnectUI.connected) return;
-            statusDiv.className = "pending";
-            statusDiv.innerText = "⏳ Membuka transaksi Deploy di Wallet...";
-
-            const transaction = {
-                validUntil: Math.floor(Date.now() / 1000) + 600,
-                messages: [
-                    {
-                        address: contractAddress,
-                        amount: "150000000",
-                        stateInit: stateInitBase64,
-                        payload: deployPayload
-                    }
-                ]
-            };
-
+        btnMint.addEventListener("click", async () => {
             try {
-                const result = await tonConnectUI.sendTransaction(transaction);
-                statusDiv.className = "success";
-                statusDiv.innerText = "🎉 DEPLOY SUCCESSFUL! Sekarang klik tombol 2 untuk Mint 1 Miliar MU.";
+                const acc = await accountState();
+                if (!acc || acc.status !== "active") {
+                    setStatus("err", "Deploy belum terkonfirmasi. Selesaikan langkah 1 dulu.");
+                    return;
+                }
+                await sendAndWait({
+                    validUntil: Math.floor(Date.now() / 1000) + 600,
+                    network: MAINNET,
+                    messages: [{ address: contractAddress, amount: "100000000", payload: mintPayload }]
+                }, async () => {
+                    const jetton = await jettonState();
+                    return jetton && jetton.total_supply === "1000000000000000000";
+                }, "Mengirim transaksi mint ke " + ADMIN_RAW_FRIENDLY + "...", "Mint 1.000.000.000 BB ke admin terkonfirmasi.");
             } catch (e) {
-                statusDiv.className = "error";
-                statusDiv.innerText = "❌ Transaksi Error: " + (e.message || JSON.stringify(e));
+                setStatus("err", e.message || String(e));
             }
         });
 
-        btnMint.addEventListener('click', async () => {
-            if (!tonConnectUI.connected) return;
-            statusDiv.className = "pending";
-            statusDiv.innerText = "⏳ Membuka transaksi Mint 1 Miliar MU di Wallet...";
-
-            const transaction = {
-                validUntil: Math.floor(Date.now() / 1000) + 600,
-                messages: [
-                    {
-                        address: contractAddress,
-                        amount: "100000000",
-                        payload: mintPayload
-                    }
-                ]
-            };
-
+        btnRevoke.addEventListener("click", async () => {
             try {
-                const result = await tonConnectUI.sendTransaction(transaction);
-                statusDiv.className = "success";
-                statusDiv.innerText = "💎 MINTING SUCCESSFUL! 1 Miliar MU telah masuk ke Dompet Anda!";
+                await sendAndWait({
+                    validUntil: Math.floor(Date.now() / 1000) + 600,
+                    network: MAINNET,
+                    messages: [{ address: contractAddress, amount: "50000000", payload: revokePayload }]
+                }, async () => {
+                    const jetton = await jettonState();
+                    return jetton && jetton.mintable === false;
+                }, "Mengirim transaksi revoke admin...", "Admin sudah di-revoke. Mint dan ubah metadata terkunci.");
             } catch (e) {
-                statusDiv.className = "error";
-                statusDiv.innerText = "❌ Transaksi Error: " + (e.message || JSON.stringify(e));
+                setStatus("err", e.message || String(e));
             }
         });
     </script>
 </body>
 </html>`;
 
-    fs.writeFileSync('deploy.html', htmlContent);
-    console.log('✅ Updated deploy.html with new TEP-74 bounceable address: ' + contractAddress);
+    fs.writeFileSync('deploy.html', html);
+    console.log('Updated deploy.html for Bubi (BB) v2: ' + contractAddress);
+    console.log('Revoke payload:', revokePayload);
 }
-main().catch(console.error);
+
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

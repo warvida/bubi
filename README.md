@@ -1,139 +1,98 @@
-# 💎 Mesin Uang (MU) - Official TON Jetton Utility Token
+# Bubi (BB) — Token Jetton TON
 
-Official repository for **Mesin Uang (MU)**, a TEP-74 standard utility token on the TON Blockchain for the Artificial Intelligence (AI) and Economic Intelligence (EI / Kecerdasan Ekonomi) ecosystem.
+Repositori resmi **Bubi (`BB`)**, token utilitas standar TEP-74 / TEP-64 / TEP-89 di TON Mainnet.
+
+Target repositori dan GitHub Pages: [`warvida/bubi`](https://github.com/warvida/bubi) · [`https://warvida.github.io/bubi/`](https://warvida.github.io/bubi/)
 
 ---
 
-## 📌 Token Specifications
+## Spesifikasi token
 
-| Parameter | Value |
+| Parameter | Nilai |
 | :--- | :--- |
-| **Token Name** | Mesin Uang |
-| **Symbol / Ticker** | `MU` |
-| **Total Supply** | `1,000,000,000` (1 Billion MU) |
-| **Decimals** | `9` |
-| **Network** | TON Mainnet |
-| **Standard** | Jetton (TEP-74 / TEP-64 Off-chain Metadata) |
-| **Admin Control** | Mintable (Admin Only) — Revokable |
-| **Jetton Master (TEP-74)** | [`EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF`](https://tonviewer.com/EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF) |
-| **Admin Wallet** | [`EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT`](https://tonviewer.com/EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT) |
+| **Nama** | Bubi |
+| **Ticker** | `BB` |
+| **Suplai maksimum** | `1,000,000,000` BB (batas keras on-chain) |
+| **Desimal** | `9` |
+| **Jaringan** | TON Mainnet |
+| **Standar** | Jetton TEP-74, metadata TEP-64, discovery TEP-89 |
+| **Jetton Master v2** | [`EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe`](https://tonviewer.com/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe) |
+| **Admin** | [`EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT`](https://tonviewer.com/EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT) |
+| **Metadata** | [`https://warvida.github.io/bubi/metadata/metadata.json`](https://warvida.github.io/bubi/metadata/metadata.json) |
+
+Alamat v1 lama (`Mesin Uang / MU`) adalah [`EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF`](https://tonviewer.com/EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF). Kontrak itu tidak dapat di-upgrade. Rilis ini adalah master v2 baru dengan URL metadata `warvida.github.io/bubi`.
 
 ---
 
-## 📁 Repository Structure
+## Opcode terkompilasi
+
+| Pesan | Opcode |
+| :--- | :--- |
+| `Deploy` | `0x946a98b6` |
+| `Mint` | `0x49079133` |
+| `ChangeContent` | `0xb5289a58` |
+| `RevokeAdmin` | `0x4dc21e91` |
+| `provide_wallet_address` (TEP-89) | `0x2c76b973` |
+| `take_wallet_address` (TEP-89) | `0xd1735400` |
+| `transfer` | `0x0f8a7ea5` |
+| `burn` | `0x595f07bc` |
+
+`minter.ton.org` memakai opcode minter standar yang berbeda. Gunakan pesan Tact di atas atau halaman admin `deploy.html`.
+
+---
+
+## Struktur
 
 ```
-.
-├── logo/
-│   ├── logo.png             # Official 512x512 Token Logo PNG
-│   └── README.md            # Logo replacement guide
-├── metadata/
-│   └── metadata.json        # Off-chain TEP-64 compliant JSON metadata
-├── contracts/
-│   ├── jetton_master.tact   # TEP-74 Jetton Master Smart Contract (Tact)
-│   └── jetton_wallet.tact   # TEP-74 Jetton Wallet Smart Contract (Tact)
-├── scripts/
-│   ├── deployJettonMaster.ts # Blueprint deployment script
-│   └── testJettonSandbox.ts  # TON Sandbox TEP-74 verification tests
-├── deploy.html               # Web-based TonConnect Deployer & Minter
-└── README.md                # Technical and deployment documentation
+contracts/          Master dan wallet Tact v2
+scripts/            Deploy Blueprint dan tes sandbox
+wrappers/           Binding master hasil kompilasi Tact
+metadata/           JSON TEP-64
+logo/logo.png       Logo 512x512
+index.html          Situs publik
+deploy.html         Portal admin deploy / mint / revoke
 ```
 
 ---
 
-## 🌐 1. Public Metadata & Logo URLs (GitHub Pages)
+## GitHub Pages
 
-To activate GitHub Pages so wallets and DEXes can fetch your token logo and metadata:
+1. Setelah repo di-rename menjadi `warvida/bubi`, buka **Settings → Pages**.
+2. Source: branch `main`, folder `/ (root)`.
+3. Endpoint:
+   - Situs: `https://warvida.github.io/bubi/`
+   - Logo: `https://warvida.github.io/bubi/logo/logo.png`
+   - Metadata: `https://warvida.github.io/bubi/metadata/metadata.json`
 
-1. Open your repository on GitHub: `https://github.com/warvida/mesinuang`
-2. Go to **Settings** -> **Pages**.
-3. Under **Build and deployment** -> **Branch**, select `main` and `/ (root)`.
-4. Click **Save**.
-
-### Active Public Endpoints:
-- 🖼️ **Logo PNG (512x512):**  
-  `https://warvida.github.io/mesinuang/logo/logo.png`
-- 📜 **Metadata JSON (TEP-64):**  
-  `https://warvida.github.io/mesinuang/metadata/metadata.json`
+Aktifkan Pages **sebelum** deploy agar wallet dapat membaca metadata.
 
 ---
 
-## 🚀 2. Deployment Status
+## Alur deploy → mint → verifikasi → revoke
 
-> [!IMPORTANT]
-> **Kontrak TEP-74 baru sudah ter-compile dan teruji di TON Sandbox.** Gunakan Web Deployer atau Blueprint CLI dengan wallet admin (`EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT`) untuk deploy & mint 1.000.000.000 MU ke mainnet.
+1. `npm install`
+2. `npx blueprint build --all`
+3. `npm test`
+4. Deploy dan mint:
+   - CLI: `npx blueprint run deployJettonMaster --mainnet` dengan wallet admin
+   - Atau portal admin: `https://warvida.github.io/bubi/deploy.html`
+5. Verifikasi di Tonviewer: suplai `1,000,000,000 BB`, metadata, dan saldo master TON > 0
+6. Revoke admin dengan opcode `0x4dc21e91` dari wallet admin. Setelah itu mint dan `ChangeContent` ditolak, `get_jetton_data` mengembalikan admin `addr_none`.
 
-### Deploy & Mint via Blueprint CLI
-
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Build smart contracts:
-   ```bash
-   npx blueprint build --all
-   ```
-3. Uji kontrak di TON Sandbox:
-   ```bash
-   npx ts-node scripts/testJettonSandbox.ts
-   ```
-4. Deploy & mint kontrak ke mainnet:
-   ```bash
-   npx blueprint run deployJettonMaster --mainnet
-   ```
-
-### 🌐 Web Deployer (Alternatif)
-Untuk deploy/mint via browser tanpa CLI, gunakan:
-👉 **[https://warvida.github.io/mesinuang/deploy.html](https://warvida.github.io/mesinuang/deploy.html)**
+Halaman `index.html` tidak menampilkan tombol deploy publik. Aksi admin hanya ada di `deploy.html` dan dibatasi ke wallet admin Mainnet.
 
 ---
 
-## 🔐 3. Revoking Admin Ownership (Trustless Tokenomics)
+## Listing DEX
 
-To build trust in your community, revoke admin ownership after minting total supply:
+Setelah token v2 aktif dan admin di-revoke:
 
-1. **Via Minter UI:** Navigate to your Jetton admin page on `minter.ton.org` and click **"Revoke Ownership"**.
-2. **Via Contract Message:** Send `RevokeAdmin` message (opcode `0x4DC53751`) from the admin wallet.
-3. Once revoked, no further tokens can ever be minted, guaranteeing a fixed supply of **1,000,000,000 MU**.
-
----
-
-## 🌊 4. Listing & Liquidity Pools (DEX)
-
-### 📈 STON.fi (v1 / v2)
-1. Go to [STON.fi Pools](https://app.ston.fi/pools).
-2. Connect owner wallet containing **MU** tokens and **TON**.
-3. Click **"Add Liquidity"** / **"Create Pool"**.
-4. Select `TON` and paste your **MU Jetton Master Address**.
-5. Deposit your initial MU liquidity and TON (e.g. 500,000,000 MU + 100 TON) to establish the initial price.
-
-### 🔄 DeDust.io
-1. Go to [DeDust Pools](https://dedust.io/pools).
-2. Connect your TON Wallet.
-3. Click **"Create Pool"**, choose **Volatile Pool** (`TON` / `MU`).
-4. Deposit initial MU liquidity and TON.
+1. STON.fi atau DeDust → buat pool `TON` / `BB`
+2. Tempel alamat master v2 `EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe`
+3. Kunci atau bakar LP sesuai kebijakan likuiditas
 
 ---
 
-## 📝 5. Deployed Contract Addresses
+## Lisensi
 
-| Description | Mainnet Address | Status |
-| :--- | :--- | :--- |
-| **Jetton Master (TEP-74)** | [`EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF`](https://tonviewer.com/EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF) | ⏳ Siap Deploy & Mint |
-| **Admin Wallet** | [`EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT`](https://tonviewer.com/EQAleoed649QywoLVz3JUxaeyyGXm10MYOOQ2XKBMCEHTUHT) | ✅ Active Admin |
-| **STON.fi LP Pool** | `[PLACEHOLDER_STONFI_POOL]` | Pending LP Creation |
-| **DeDust LP Pool** | `[PLACEHOLDER_DEDUST_POOL]` | Pending LP Creation |
-
----
-
-## ⚠️ Security & Best Practices Warning
-
-> [!WARNING]
-> - **Immutability of Metadata:** Ensure `metadata.json` and `logo.png` URLs are active on GitHub Pages **before** deploying the contract.
-> - **Liquidity Lock:** Lock or burn your LP tokens on STON.fi / DeDust after adding liquidity to prevent rug-pull accusations.
-> - **Admin Revocation:** Revoke ownership to guarantee 100% fixed supply.
-
----
-
-## 📄 License
-This project is open-source and licensed under the [MIT License](LICENSE).
+MIT — lihat [LICENSE](LICENSE).

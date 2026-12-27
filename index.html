@@ -3,86 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mesin Uang (MU) — TON Jetton Token</title>
+    <title>Bubi (BB) — TON Jetton</title>
+    <meta name="description" content="Bubi (BB) adalah token utilitas TEP-74 di TON Mainnet dengan suplai keras 1 miliar.">
+    <link rel="icon" href="logo/logo.png">
+    <script src="https://unpkg.com/@tonconnect/ui@6.2.2/dist/tonconnect-ui.min.js" integrity="sha384-tGYH3eGsJLvV55NBjSFnMpvk3JnZSaEXXntJbG0Ir5vU2o6mojIVUQq3VsVppwt/" crossorigin="anonymous"></script>
     <style>
+        :root {
+            --bg: #04111d;
+            --panel: #0a2236;
+            --line: #1b4b70;
+            --blue: #0093FD;
+            --text: #f5fbff;
+            --muted: #9bbdd3;
+            --ok: #3dd68c;
+        }
+        * { box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #0b1220;
-            color: #f8fafc;
             margin: 0;
-            padding: 24px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+            background:
+                radial-gradient(900px 420px at 10% -10%, rgba(0,147,253,.28), transparent 60%),
+                radial-gradient(700px 380px at 100% 0%, rgba(0,147,253,.16), transparent 55%),
+                var(--bg);
+            color: var(--text);
         }
-        .card {
-            background: #111b2e;
-            border: 1px solid #24324d;
-            border-radius: 16px;
-            padding: 32px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 0; gap: 16px;
         }
-        .logo {
-            width: 120px;
-            height: 120px;
-            border-radius: 24px;
-            margin-bottom: 16px;
-            border: 2px solid #16a34a;
+        .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+        .brand img { width: 42px; height: 42px; border-radius: 12px; }
+        .hero {
+            display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px;
+            padding: 28px 0 12px; align-items: center;
         }
-        h1 { margin: 0 0 8px; font-size: 26px; }
-        .badge {
-            display: inline-block;
-            background: rgba(22, 163, 74, 0.16);
-            color: #4ade80;
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 16px;
+        .hero-logo { width: 132px; height: 132px; border-radius: 32px; box-shadow: 0 18px 40px rgba(0,147,253,.28); }
+        h1 { font-size: clamp(36px, 6vw, 64px); margin: 12px 0 8px; letter-spacing: -.04em; }
+        .lead { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 58ch; }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+        .badge { border: 1px solid var(--line); background: rgba(0,147,253,.08); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+        .addr-box, .panel, .card {
+            background: rgba(10,34,54,.88); border: 1px solid var(--line); border-radius: 20px;
         }
-        p { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
-        .info {
-            background: #0b1220;
-            border-radius: 10px;
-            padding: 14px;
-            text-align: left;
-            font-size: 12px;
-            color: #94a3b8;
-            word-break: break-all;
-            margin: 18px 0;
+        .addr-box { padding: 16px; margin-top: 18px; }
+        .addr-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        code.addr { font-size: 13px; word-break: break-all; color: #d7f1ff; }
+        button.copy, .linkbtn {
+            border: 0; background: var(--blue); color: white; border-radius: 10px;
+            padding: 8px 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
         }
-        .info strong { color: #e2e8f0; }
-        .btn {
-            display: inline-block;
-            background: #16a34a;
-            color: #fff;
-            text-decoration: none;
-            font-weight: 700;
-            padding: 12px 20px;
-            border-radius: 10px;
-            margin: 6px;
+        .linkbtn.secondary { background: transparent; border: 1px solid var(--line); }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 28px 0; }
+        .stat { padding: 16px; }
+        .stat span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+        .stat strong { font-size: 20px; }
+        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+        .panel { padding: 20px; }
+        h2 { margin: 0 0 10px; font-size: 22px; }
+        p { color: var(--muted); line-height: 1.6; }
+        .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 40px; }
+        .card { padding: 18px; }
+        .card h3 { margin: 0 0 8px; }
+        #ton-connect { margin: 8px 0 12px; }
+        .balance { font-size: 28px; font-weight: 800; }
+        footer { color: var(--muted); padding: 0 0 36px; font-size: 13px; }
+        footer a { color: #7fd0ff; }
+        .muted { color: var(--muted); }
+        @media (max-width: 860px) {
+            .hero, .two, .features, .grid { grid-template-columns: 1fr; }
+            header { flex-wrap: wrap; }
         }
-        .btn-sec { background: #1e293b; border: 1px solid #334155; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <img src="logo/logo.png" alt="Mesin Uang (MU)" class="logo">
-        <h1>Mesin Uang (MU)</h1>
-        <div class="badge">TON TEP-74 UTILITY TOKEN</div>
-        <p>Token utilitas Mesin Uang (MU) di jaringan TON untuk ekosistem Kecerdasan Buatan (AI) dan Kecerdasan Ekonomi (EI), akses layanan, serta reward komunitas.</p>
-        <div class="info">
-            <strong>Jetton Master (TEP-74):</strong><br>
-            EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF<br><br>
-            <strong>Total Supply:</strong> 1,000,000,000 MU (9 decimals)<br>
-            <strong>Metadata JSON:</strong> metadata/metadata.json
-        </div>
-        <a href="deploy.html" class="btn">Buka Web Deployer</a>
-        <a href="https://tonviewer.com/EQDV7oyzrGl5W6m4Icf_iSaL1z7EM0nhTiLE8t3nMuFLh7HF" target="_blank" class="btn btn-sec">Tonviewer</a>
+    <div class="wrap">
+        <header>
+            <div class="brand">
+                <img src="logo/logo.png" alt="Logo Bubi">
+                <span>Bubi (BB)</span>
+            </div>
+            <div id="ton-connect"></div>
+        </header>
+
+        <section class="hero">
+            <div>
+                <img class="hero-logo" src="logo/logo.png" alt="Logo resmi Bubi (BB)">
+                <div class="badges">
+                    <span class="badge">TON Mainnet</span>
+                    <span class="badge">TEP-74</span>
+                    <span class="badge">TEP-64</span>
+                    <span class="badge">TEP-89</span>
+                </div>
+                <h1>Bubi (BB)</h1>
+                <p class="lead">Token utilitas Bubi di jaringan TON. Suplai dikunci di kontrak, metadata mengikuti standar TEP-64, dan penemuan wallet mendukung TEP-89 untuk dompet serta aplikasi DeFi.</p>
+                <div class="addr-box">
+                    <div class="muted">Jetton Master v2</div>
+                    <div class="addr-row">
+                        <code class="addr" id="master-addr">EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe</code>
+                        <button class="copy" id="copy-addr" type="button">Salin</button>
+                    </div>
+                    <div class="addr-row" style="margin-top:12px">
+                        <a class="linkbtn" id="tonviewer" href="https://tonviewer.com/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonviewer</a>
+                        <a class="linkbtn secondary" id="tonscan" href="https://tonscan.org/address/EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe" target="_blank" rel="noopener">Tonscan</a>
+                    </div>
+                </div>
+            </div>
+            <div class="panel">
+                <h2>Saldo BB Anda</h2>
+                <p>Hubungkan wallet TON untuk melihat saldo Bubi (BB) secara non-kustodial.</p>
+                <div class="balance" id="user-balance">—</div>
+                <p id="wallet-state" class="muted">Belum ada wallet yang terhubung.</p>
+            </div>
+        </section>
+
+        <section class="grid" id="live-stats">
+            <div class="panel stat"><span>Total suplai</span><strong id="stat-supply">Memuat…</strong></div>
+            <div class="panel stat"><span>Pemegang</span><strong id="stat-holders">Memuat…</strong></div>
+            <div class="panel stat"><span>Status mint</span><strong id="stat-mint">Memuat…</strong></div>
+            <div class="panel stat"><span>Saldo TON master</span><strong id="stat-ton">Memuat…</strong></div>
+        </section>
+        <p id="live-fallback" class="muted" hidden>Kontrak v2 belum aktif di mainnet. Angka on-chain akan muncul setelah deploy.</p>
+
+        <section class="two">
+            <div class="panel">
+                <h2>Tokenomics</h2>
+                <p>Nama <strong>Bubi</strong>, ticker <strong>BB</strong>, desimal 9, suplai maksimum 1.000.000.000 BB. Mint tambahan ditolak kontrak setelah batas tercapai, dan admin dapat di-revoke agar suplai menjadi tetap.</p>
+            </div>
+            <div class="panel">
+                <h2>Keamanan</h2>
+                <p>Mint yang gagal tidak menambah suplai. Master menyimpan cadangan TON. Wallet menjaga biaya penyimpanan saat burn. Kontrak Tact bersifat open-source dan non-kustodial.</p>
+            </div>
+        </section>
+
+        <section class="features">
+            <article class="card"><h3>Suplai keras 1 miliar</h3><p>Batas `1_000_000_000 * 10^9` ditegakkan on-chain pada setiap mint.</p></article>
+            <article class="card"><h3>Akuntansi mint aman</h3><p>Jika kredit wallet gagal dan pesan bounce, `totalSupply` dikembalikan.</p></article>
+            <article class="card"><h3>TEP-89 untuk DEX/DeFi</h3><p>Master menjawab `provide_wallet_address` dengan alamat jetton wallet.</p></article>
+            <article class="card"><h3>Open-source Tact</h3><p>Kode master dan wallet dapat diaudit ulang dari repositori publik.</p></article>
+        </section>
+
+        <footer>
+            Metadata: <a href="metadata/metadata.json">metadata/metadata.json</a> ·
+            Repositori target: warvida/bubi
+        </footer>
     </div>
+    <script>
+        const MASTER = "EQAK4x0Vct5icOitay8At_GhTtn4BbxqiaF7Sbnb87gCJnfe";
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: "https://warvida.github.io/bubi/tonconnect-manifest.json",
+            buttonRootId: "ton-connect"
+        });
+
+        document.getElementById("copy-addr").addEventListener("click", async () => {
+            await navigator.clipboard.writeText(MASTER);
+            document.getElementById("copy-addr").textContent = "Tersalin";
+            setTimeout(() => document.getElementById("copy-addr").textContent = "Salin", 1200);
+        });
+
+        function formatBb(raw) {
+            const n = Number(raw) / 1e9;
+            return n.toLocaleString("id-ID") + " BB";
+        }
+
+        async function loadLive() {
+            try {
+                const [jettonRes, holdersRes, accountRes] = await Promise.all([
+                    fetch("https://tonapi.io/v2/jettons/" + MASTER),
+                    fetch("https://tonapi.io/v2/jettons/" + MASTER + "/holders?limit=1"),
+                    fetch("https://tonapi.io/v2/accounts/" + MASTER)
+                ]);
+                if (!jettonRes.ok) throw new Error("not deployed");
+                const jetton = await jettonRes.json();
+                const holders = holdersRes.ok ? await holdersRes.json() : { total: 0 };
+                const account = accountRes.ok ? await accountRes.json() : { balance: 0 };
+                document.getElementById("stat-supply").textContent = formatBb(jetton.total_supply || "0");
+                document.getElementById("stat-holders").textContent = String(holders.total ?? 0);
+                document.getElementById("stat-mint").textContent = jetton.mintable ? "Masih mintable" : "Admin revoked";
+                document.getElementById("stat-ton").textContent = ((Number(account.balance || 0) / 1e9).toFixed(4)) + " TON";
+                document.getElementById("live-fallback").hidden = true;
+            } catch (e) {
+                document.getElementById("stat-supply").textContent = "Belum tersedia";
+                document.getElementById("stat-holders").textContent = "Belum tersedia";
+                document.getElementById("stat-mint").textContent = "Belum di-deploy";
+                document.getElementById("stat-ton").textContent = "Belum tersedia";
+                document.getElementById("live-fallback").hidden = false;
+            }
+        }
+
+        async function loadUserBalance(wallet) {
+            const state = document.getElementById("wallet-state");
+            const bal = document.getElementById("user-balance");
+            if (!wallet) {
+                bal.textContent = "—";
+                state.textContent = "Belum ada wallet yang terhubung.";
+                return;
+            }
+            state.textContent = "Wallet terhubung: " + wallet.account.address;
+            try {
+                const res = await fetch("https://tonapi.io/v2/accounts/" + wallet.account.address + "/jettons/" + MASTER);
+                if (!res.ok) {
+                    bal.textContent = "0 BB";
+                    return;
+                }
+                const data = await res.json();
+                bal.textContent = formatBb(data.balance || "0");
+            } catch {
+                bal.textContent = "Gagal memuat";
+            }
+        }
+
+        tonConnectUI.onStatusChange(loadUserBalance);
+        loadLive();
+    </script>
 </body>
 </html>
